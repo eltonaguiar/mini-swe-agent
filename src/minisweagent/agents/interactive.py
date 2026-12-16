@@ -17,6 +17,7 @@ from minisweagent.agents.default import AgentConfig, DefaultAgent
 from minisweagent.agents.utils.prompt_user import _multiline_prompt, prompt_session
 from minisweagent.exceptions import LimitsExceeded, Submitted, TimeExceeded, UserInterruption
 from minisweagent.models.utils.content_string import get_content_string
+from minisweagent.utils.text import clean_surrogates
 
 console = Console(highlight=False)
 
@@ -52,7 +53,7 @@ class InteractiveAgent(DefaultAgent):
                 )
             else:
                 console.print(f"\n[bold green]{role.capitalize()}[/bold green]:\n", end="", highlight=False)
-            console.print(content, highlight=False, markup=False)
+            console.print(clean_surrogates(content), highlight=False, markup=False)
         return super().add_messages(*messages)
 
     def query(self) -> dict:

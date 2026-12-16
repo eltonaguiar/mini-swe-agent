@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from minisweagent import Environment, Model, __version__
 from minisweagent.exceptions import FormatError, InterruptAgentFlow, LimitsExceeded, TimeExceeded
 from minisweagent.utils.serialize import recursive_merge
+from minisweagent.utils.text import clean_surrogates
 
 
 class AgentConfig(BaseModel):
@@ -186,5 +187,10 @@ class DefaultAgent:
         data = self.serialize(*extra_dicts)
         if path:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(data, indent=2))
+            # never raise on a lone surrogate in the trajectory: write U+FFFD instead
+            path.write_text(
+                clean_surrogates(json.dumps(data, indent=2, default=str, ensure_ascii=False)),
+                encoding="utf-8",
+                errors="replace",
+            )
         return data

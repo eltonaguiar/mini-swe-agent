@@ -18,6 +18,7 @@ from minisweagent.environments import get_environment
 from minisweagent.models import get_model
 from minisweagent.run.utilities.config import configure_if_first_time
 from minisweagent.utils.serialize import UNSET, recursive_merge
+from minisweagent.utils.text import clean_surrogates
 
 DEFAULT_CONFIG_FILE = Path(os.getenv("MSWEA_MINI_CONFIG_PATH", builtin_config_dir / "mini.yaml"))
 DEFAULT_OUTPUT_FILE = global_config_dir / "last_mini_run.traj.json"
@@ -91,6 +92,9 @@ def main(
     })
     config = recursive_merge(*configs)
 
+    _task = config.get("run", {}).get("task", UNSET)
+    if isinstance(_task, str):
+        config["run"]["task"] = clean_surrogates(_task)
     if (run_task := config.get("run", {}).get("task", UNSET)) is UNSET:
         console.print("[bold yellow]What do you want to do?")
         run_task = _multiline_prompt()

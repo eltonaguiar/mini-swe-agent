@@ -11,6 +11,7 @@ This file provides:
 __version__ = "2.4.6"
 
 import os
+import sys as _sys
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -19,6 +20,18 @@ from platformdirs import user_config_dir
 from rich.console import Console
 
 from minisweagent.utils.log import logger
+
+# A lone UTF-16 surrogate (U+D800..U+DFFF) in model/tool text raises
+# UnicodeEncodeError from rich.Console.print (strict UTF-8) and from the
+# trajectory save. Make stdio utf-8/replace at import so the run survives;
+# the string helpers live in minisweagent.utils.text.
+if not os.getenv("PYTHONIOENCODING"):
+    os.environ["PYTHONIOENCODING"] = "utf-8"
+for _stream in (_sys.stdout, _sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 package_dir = Path(__file__).resolve().parent
 
